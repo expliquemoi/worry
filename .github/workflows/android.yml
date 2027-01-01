@@ -1,0 +1,106 @@
+name: Build Worry Android
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'archive-url.txt'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Worry
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android SDK
+        run: |
+          set -e
+          SDK="$HOME/android-sdk"
+          mkdir -p "$SDK/cmdline-tools"
+          curl -fsSL -o /tmp/cmdline.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          unzip -q /tmp/cmdline.zip -d "$SDK/cmdline-tools"
+          mv "$SDK/cmdline-tools/cmdline-tools" "$SDK/cmdline-tools/latest"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "$SDK/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" --install "platforms;android-34" "build-tools;34.0.0" "ndk;26.1.10909125" "cmake;3.22.1"
+
+      - name: Install Gradle 8.7
+        run: |
+          curl -fsSL -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-8.7-bin.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+          echo "/tmp/gradle-8.7/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch project sources
+        run: |
+          set -e
+          URL=$(tr -d '\r\n' < archive-url.txt)
+          curl -fsSL -X POST -o /tmp/worry-src.tar.gz "$URL"
+          tar xzf /tmp/worry-src.tar.gz -C .
+          ls android/keystore/worry.p12
+
+      - name: Prepare embedded assets
+        run: |
+          set -e
+          mkdir -p android/third_party
+          curl -fsSL -o android/third_party/stb_truetype.h https://raw.githubusercontent.com/nothings/stb/master/stb_truetype.h
+          if [ -f /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf ]; then
+            cp /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf android/third_party/font.ttf
+          else
+            curl -fsSL -o android/third_party/font.ttf https://raw.githubusercontent.com/googlefonts/noto-fonts/main/hinted/ttf/NotoSans/NotoSans-Regular.ttf
+          fi
+          python3 android/tools/embed_assets.py
+
+      - name: Build APK
+        working-directory: android
+        run: |
+          set -o pipefail
+          gradle --no-daemon assembleDebug 2>&1 | tee /tmp/gradle.log || {
+            echo "::error::GRADLE ERROR: $(grep -E 'error:|CMake Error|FAILED|What went wrong|Could not' /tmp/gradle.log | head -40 | tr '\n' '|' | sed 's/%/%25/g')"
+            exit 1
+          }
+          ls -la app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish Android release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          cp "$APK" Worry-Android.apk
+          sha256sum Worry-Android.apk > SHA256SUMS
+          cat SHA256SUMS
+          API="https://api.github.com/repos/expliquemoi/worry"
+          AUTH="Authorization: Bearer $GITHUB_TOKEN"
+          TAG="android-prototype"
+          RELEASE_ID=$(curl -s -H "$AUTH" "$API/releases/tags/$TAG" | python3 -c "import sys,json; print(json.load(sys.stdin).get('id',''))")
+          if [ -z "$RELEASE_ID" ]; then
+            curl -sf -X POST -H "$AUTH" -H "Content-Type: application/json" "$API/releases" \
+              -d "{\"tag_name\":\"$TAG\",\"name\":\"Worry Android\",\"body\":\"Worry for Android. Always signed with the same key: install over an older Worry APK.\",\"draft\":false,\"prerelease\":true}" \
+              -o /tmp/release.json
+            RELEASE_ID=$(python3 -c "import json; print(json.load(open('/tmp/release.json'))['id'])")
+          fi
+          echo "Release $TAG id $RELEASE_ID"
+          for FILE in Worry-Android.apk SHA256SUMS; do
+            OLD=$(curl -s -H "$AUTH" "$API/releases/$RELEASE_ID/assets?per_page=100" | python3 -c "import sys,json; [print(a['id']) for a in json.load(sys.stdin) if a['name']=='$FILE']")
+            for ID in $OLD; do curl -s -X DELETE -H "$AUTH" "$API/releases/assets/$ID"; done
+            curl -sf -X POST -H "$AUTH" -H "Content-Type: application/octet-stream" \
+              "https://uploads.github.com/repos/expliquemoi/worry/releases/$RELEASE_ID/assets?name=$FILE" \
+              --data-binary "@$FILE" -o /tmp/asset.json
+            python3 -c "import json; d=json.load(open('/tmp/asset.json')); print('uploaded', d.get('name'), d.get('browser_download_url'))"
+          done
+          echo "Download: https://github.com/expliquemoi/worry/releases/latest/download/Worry-Android.apk"
