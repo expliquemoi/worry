@@ -65,12 +65,20 @@ jobs:
           fi
           python3 android/tools/embed_assets.py
 
+      - name: Fetch libcurl for Android
+        run: |
+          set -e
+          mkdir -p android/third_party/curl-src
+          curl -fsSL -o /tmp/curl.tar.gz https://curl.se/download/curl-8.9.1.tar.gz
+          tar xzf /tmp/curl.tar.gz -C android/third_party/curl-src --strip-components=1
+          ls android/third_party/curl-src/CMakeLists.txt
+
       - name: Build APK
         working-directory: android
         run: |
           set -o pipefail
           gradle --no-daemon assembleDebug 2>&1 | tee /tmp/gradle.log || {
-            echo "::error::GRADLE ERROR: $(grep -E 'error:|CMake Error|FAILED|What went wrong|Could not' /tmp/gradle.log | head -40 | tr '\n' '|' | sed 's/%/%25/g')"
+            echo "::error::GRADLE ERROR: $(grep -E 'error:|CMake Error|FAILED|What went wrong|Could not|undefined reference' /tmp/gradle.log | head -40 | tr '\n' '|' | sed 's/%/%25/g')"
             exit 1
           }
           ls -la app/build/outputs/apk/debug/app-debug.apk
@@ -103,4 +111,4 @@ jobs:
               --data-binary "@$FILE" -o /tmp/asset.json
             python3 -c "import json; d=json.load(open('/tmp/asset.json')); print('uploaded', d.get('name'), d.get('browser_download_url'))"
           done
-          echo "Download: https://github.com/expliquemoi/worry/releases/latest/download/Worry-Android.apk"
+          echo "Download: https://github.com/expliquemoi/worry/releases/download/android-prototype/Worry-Android.apk"
