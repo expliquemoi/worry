@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-3ds:
     runs-on: ubuntu-latest
@@ -24,9 +27,7 @@ jobs:
         run: |
           chmod +x pdn/apply_changes.sh
           pdn/apply_changes.sh kasumi
-          # Overlay our modified/new files on top of the rebranded tree
           cp -r pdn/* kasumi/ 2>/dev/null || true
-          # Remove the workflow file from the build tree (not needed to compile)
           rm -f kasumi/apply_changes.sh
 
       - name: Build
@@ -44,6 +45,12 @@ jobs:
           export DEVKITARM=/opt/devkitpro/devkitARM
           make cia || true
 
+      - name: Generate SHA256SUMS
+        working-directory: kasumi
+        run: |
+          sha256sum Worry.cia Worry.3dsx > SHA256SUMS
+          cat SHA256SUMS
+
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -52,3 +59,23 @@ jobs:
             kasumi/Worry.3dsx
             kasumi/Worry.cia
           if-no-files-found: warn
+
+      - name: Upload to release v1.4.5
+        working-directory: kasumi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          RELEASE_ID=$(curl -s -H "Authorization: token $GITHUB_TOKEN" \
+            https://api.github.com/repos/expliquemoi/worry/releases/tags/v1.4.5 | \
+            python3 -c "import sys,json;print(json.load(sys.stdin)['id'])")
+          echo "Release ID: $RELEASE_ID"
+          for f in Worry.cia Worry.3dsx SHA256SUMS; do
+            echo "Uploading $f"
+            curl -s -X POST \
+              -H "Authorization: token $GITHUB_TOKEN" \
+              -H "Content-Type: application/octet-stream" \
+              --data-binary "@$f" \
+              "https://uploads.github.com/repos/expliquemoi/worry/releases/$RELEASE_ID/assets?name=$f"
+            echo
+          done
