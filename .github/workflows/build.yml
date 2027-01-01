@@ -24,6 +24,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Fetch project sources
+        shell: bash
         run: |
           set -euo pipefail
           URL=$(tr -d '\r\n' < archive-url.txt)
@@ -32,6 +33,7 @@ jobs:
           ls Makefile source | head
 
       - name: Get makerom and bannertool
+        shell: bash
         run: |
           set -euo pipefail
           wget -q https://github.com/diasurgical/bannertool/releases/download/1.2.0/bannertool.zip
@@ -41,6 +43,7 @@ jobs:
           chmod a+x /opt/devkitpro/tools/bin/bannertool /opt/devkitpro/tools/bin/makerom
 
       - name: Build transport libs
+        shell: bash
         run: |
           set -euo pipefail
           chmod +x tools/build-transport.sh tools/build-aecm.sh
@@ -48,6 +51,7 @@ jobs:
           tools/build-aecm.sh > /tmp/aecm.log 2>&1 || (tail -60 /tmp/aecm.log; exit 1)
 
       - name: Build
+        shell: bash
         run: |
           set -euo pipefail
           make clean > /tmp/make.log 2>&1 || true
@@ -56,6 +60,7 @@ jobs:
           ls -la Worry.cia Worry.3dsx
 
       - name: Publish release
+        shell: bash
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
