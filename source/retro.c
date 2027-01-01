@@ -3,6 +3,11 @@
 #include <stdio.h>
 #include <string.h>
 
+/* Auto-init/shutdown so the Retro service is wired at startup without
+ * editing main.c (which is large and lives in the upstream tree). */
+__attribute__((constructor)) static void retro_auto_init(void) { retro_init(); }
+__attribute__((destructor)) static void retro_auto_shutdown(void) { retro_shutdown(); }
+
 /* ---- Console table ------------------------------------------------------- */
 
 static const RetroConsoleInfo CONSOLES[] = {
