@@ -30,6 +30,27 @@ jobs:
           cp -r pdn/* kasumi/ 2>/dev/null || true
           rm -f kasumi/apply_changes.sh
 
+      - name: Get external dependencies
+        run: |
+          wget -q https://github.com/diasurgical/bannertool/releases/download/1.2.0/bannertool.zip
+          unzip -j "bannertool.zip" "linux-x86_64/bannertool" -d "/opt/devkitpro/tools/bin"
+          wget -q https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.18/makerom-v0.18-ubuntu_x86_64.zip
+          unzip "makerom-v0.18-ubuntu_x86_64.zip" "makerom" -d "/opt/devkitpro/tools/bin"
+          chmod +x /opt/devkitpro/tools/bin/bannertool /opt/devkitpro/tools/bin/makerom
+
+      - name: Build transport libs
+        working-directory: kasumi
+        shell: bash
+        run: |
+          chmod +x tools/build-transport.sh tools/build-aecm.sh
+          tools/build-transport.sh > /tmp/transport.log 2>&1
+          tail -2 /tmp/transport.log
+
+      - name: Build aecm lib
+        working-directory: kasumi
+        run: |
+          tools/build-aecm.sh
+
       - name: Build
         working-directory: kasumi
         run: |
@@ -43,7 +64,7 @@ jobs:
         run: |
           export DEVKITPRO=/opt/devkitpro
           export DEVKITARM=/opt/devkitpro/devkitARM
-          make cia || true
+          make cia
 
       - name: Generate SHA256SUMS
         working-directory: kasumi
