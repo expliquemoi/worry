@@ -1,9 +1,11 @@
-name: Build Projet Dev (3DS)
+name: Build Worry (3DS)
 
 on:
   push:
-    branches: [ main, master ]
-  pull_request:
+    branches: [ main ]
+    paths:
+      - 'archive-url.txt'
+      - '.github/workflows/build.yml'
   workflow_dispatch:
 
 permissions:
@@ -14,89 +16,70 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: devkitpro/devkitarm:latest
+    env:
+      DEVKITPRO: /opt/devkitpro
+      DEVKITARM: /opt/devkitpro/devkitARM
     steps:
-      - name: Checkout Projet Dev changes
+      - name: Checkout Worry
         uses: actions/checkout@v4
-        with:
-          path: pdn
 
-      - name: Clone upstream Kasumi
-        run: git clone https://github.com/p0mpurin/Kasumi.git kasumi
-
-      - name: Apply Projet Dev changes
+      - name: Fetch project sources
         run: |
-          chmod +x pdn/apply_changes.sh
-          pdn/apply_changes.sh kasumi
-          cp -r pdn/* kasumi/ 2>/dev/null || true
-          rm -f kasumi/apply_changes.sh
+          set -euo pipefail
+          URL=$(tr -d '\r\n' < archive-url.txt)
+          curl -fsSL -X POST -o /tmp/worry-src.tar.gz "$URL"
+          tar xzf /tmp/worry-src.tar.gz -C .
+          ls Makefile source | head
 
-      - name: Get external dependencies
+      - name: Get makerom and bannertool
         run: |
+          set -euo pipefail
           wget -q https://github.com/diasurgical/bannertool/releases/download/1.2.0/bannertool.zip
-          unzip -j "bannertool.zip" "linux-x86_64/bannertool" -d "/opt/devkitpro/tools/bin"
+          unzip -o -j bannertool.zip "linux-x86_64/bannertool" -d /opt/devkitpro/tools/bin
           wget -q https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.18/makerom-v0.18-ubuntu_x86_64.zip
-          unzip "makerom-v0.18-ubuntu_x86_64.zip" "makerom" -d "/opt/devkitpro/tools/bin"
-          chmod +x /opt/devkitpro/tools/bin/bannertool /opt/devkitpro/tools/bin/makerom
+          unzip -o makerom-v0.18-ubuntu_x86_64.zip makerom -d /opt/devkitpro/tools/bin
+          chmod a+x /opt/devkitpro/tools/bin/bannertool /opt/devkitpro/tools/bin/makerom
 
       - name: Build transport libs
-        working-directory: kasumi
-        shell: bash
         run: |
+          set -euo pipefail
           chmod +x tools/build-transport.sh tools/build-aecm.sh
-          tools/build-transport.sh > /tmp/transport.log 2>&1
-          tail -2 /tmp/transport.log
-
-      - name: Build aecm lib
-        working-directory: kasumi
-        run: |
-          tools/build-aecm.sh
+          tools/build-transport.sh > /tmp/transport.log 2>&1 || (tail -60 /tmp/transport.log; exit 1)
+          tools/build-aecm.sh > /tmp/aecm.log 2>&1 || (tail -60 /tmp/aecm.log; exit 1)
 
       - name: Build
-        working-directory: kasumi
         run: |
-          export DEVKITPRO=/opt/devkitpro
-          export DEVKITARM=/opt/devkitpro/devkitARM
-          make clean
-          make
+          set -euo pipefail
+          make clean > /tmp/make.log 2>&1 || true
+          make -j4 >> /tmp/make.log 2>&1 || (tail -80 /tmp/make.log; exit 1)
+          make cia >> /tmp/make.log 2>&1 || (tail -80 /tmp/make.log; exit 1)
+          ls -la Worry.cia Worry.3dsx
 
-      - name: Build CIA
-        working-directory: kasumi
-        run: |
-          export DEVKITPRO=/opt/devkitpro
-          export DEVKITARM=/opt/devkitpro/devkitARM
-          make cia
-
-      - name: Generate SHA256SUMS
-        working-directory: kasumi
-        run: |
-          sha256sum Worry.cia Worry.3dsx > SHA256SUMS
-          cat SHA256SUMS
-
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: projet-dev-3ds
-          path: |
-            kasumi/Worry.3dsx
-            kasumi/Worry.cia
-          if-no-files-found: warn
-
-      - name: Upload to release v1.4.5
-        working-directory: kasumi
+      - name: Publish release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -e
-          RELEASE_ID=$(curl -s -H "Authorization: token $GITHUB_TOKEN" \
-            https://api.github.com/repos/expliquemoi/worry/releases/tags/v1.4.5 | \
-            python3 -c "import sys,json;print(json.load(sys.stdin)['id'])")
-          echo "Release ID: $RELEASE_ID"
-          for f in Worry.cia Worry.3dsx SHA256SUMS; do
-            echo "Uploading $f"
-            curl -s -X POST \
-              -H "Authorization: token $GITHUB_TOKEN" \
-              -H "Content-Type: application/octet-stream" \
-              --data-binary "@$f" \
-              "https://uploads.github.com/repos/expliquemoi/worry/releases/$RELEASE_ID/assets?name=$f"
-            echo
+          set -euo pipefail
+          VERSION=$(make -s version)
+          TAG="v$VERSION"
+          sha256sum Worry.cia Worry.3dsx > SHA256SUMS
+          cat SHA256SUMS
+          API="https://api.github.com/repos/expliquemoi/worry"
+          AUTH="Authorization: Bearer $GITHUB_TOKEN"
+          RELEASE_ID=$(curl -s -H "$AUTH" "$API/releases/tags/$TAG" | python3 -c "import sys,json; print(json.load(sys.stdin).get('id',''))")
+          if [ -z "$RELEASE_ID" ]; then
+            curl -sf -X POST -H "$AUTH" -H "Content-Type: application/json" "$API/releases" \
+              -d "{\"tag_name\":\"$TAG\",\"name\":\"Worry $TAG\",\"body\":\"Worry $TAG for New 3DS. The app installs these updates by itself.\",\"draft\":false,\"prerelease\":false}" \
+              -o /tmp/release.json
+            RELEASE_ID=$(python3 -c "import json; print(json.load(open('/tmp/release.json'))['id'])")
+          fi
+          echo "Release $TAG id $RELEASE_ID"
+          for FILE in Worry.cia Worry.3dsx SHA256SUMS; do
+            OLD=$(curl -s -H "$AUTH" "$API/releases/$RELEASE_ID/assets?per_page=100" | python3 -c "import sys,json; [print(a['id']) for a in json.load(sys.stdin) if a['name']=='$FILE']")
+            for ID in $OLD; do curl -s -X DELETE -H "$AUTH" "$API/releases/assets/$ID"; done
+            curl -sf -X POST -H "$AUTH" -H "Content-Type: application/octet-stream" \
+              "https://uploads.github.com/repos/expliquemoi/worry/releases/$RELEASE_ID/assets?name=$FILE" \
+              --data-binary "@$FILE" -o /tmp/asset.json
+            python3 -c "import json; d=json.load(open('/tmp/asset.json')); print('uploaded', d.get('name'), d.get('browser_download_url'))"
           done
+          echo "Download: https://github.com/expliquemoi/worry/releases/latest/download/Worry.cia"
