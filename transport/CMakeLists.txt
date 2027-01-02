@@ -7,19 +7,16 @@ set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 set(ENABLE_MBEDTLS OFF CACHE BOOL "" FORCE)
 set(ENABLE_OPENSSL OFF CACHE BOOL "" FORCE)
 add_subdirectory(../vendor/mbedtls mbedtls)
-# mbedTLS's entropy comes from the console's hardware random source.
 if(VITASDK)
   target_sources(mbedcrypto PRIVATE entropy_vita.c)
 elseif(ANDROID)
   target_sources(mbedcrypto PRIVATE entropy_android.c)
+elseif(WORRY_DESKTOP)
+  target_sources(mbedcrypto PRIVATE entropy_desktop.c)
 else()
   target_sources(mbedcrypto PRIVATE entropy_3ds.c)
 endif()
 add_subdirectory(../vendor/libsrtp srtp)
-# libsrtp upstream assumes unsigned int == uint32_t (true on x86_64 LP64,
-# false on arm-none-eabi newlib where uint32_t is unsigned long). The
-# 3DS toolchain treats this as an incompatible-pointer warning; suppress
-# -Werror for this vendored library only.
 if(TARGET srtp2)
   target_compile_options(srtp2 PRIVATE -Wno-error=incompatible-pointer-types -Wno-error)
 endif()
