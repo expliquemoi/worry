@@ -2,13 +2,25 @@
 
 #include <stdio.h>
 #include <sys/stat.h>
+#ifdef _WIN32
+#include <direct.h>
+#endif
+
+static void make_dir(const char *path)
+{
+#ifdef _WIN32
+    _mkdir(path);
+#else
+    mkdir(path, 0777);
+#endif
+}
 
 static void migrate_from(const char *legacy_dir)
 {
     static const char *const files[] = { "gfn-session.json", "device-id.txt", "settings.json",
                                         "xcloud-login.json", "steam-link.json" };
-    mkdir(APP_ROOT_DIR, 0777);
-    mkdir(APP_DATA_DIR, 0777);
+    make_dir(APP_ROOT_DIR);
+    make_dir(APP_DATA_DIR);
     for (unsigned i = 0; i < sizeof(files) / sizeof(files[0]); ++i) {
         char from[128], to[128];
         struct stat info;
