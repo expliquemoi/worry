@@ -12,10 +12,7 @@
 
 <p align="center">
   <a href="#install">Install</a> &nbsp; · &nbsp;
-  <a href="#first-launch">First launch</a> &nbsp; · &nbsp;
-  <a href="docs/CONTROLS.md">Controls</a> &nbsp; · &nbsp;
-  <a href="docs/FAQ.md">FAQ</a> &nbsp; · &nbsp;
-  <a href="docs/BUILDING.md">Building</a>
+  <a href="#first-launch">First launch</a>
 </p>
 
 ## What Worry is
@@ -48,9 +45,7 @@ Each service keeps its own login and library.
 
 **New 3DS · New 3DS XL · New 2DS XL**
 
-With [Luma3DS](https://3ds.hacks.guide/) installed, open **FBI → Remote Install → Scan QR Code** and scan the code in `docs/assets/install-qr.png` to install Worry.
-
-Prefer a file? Get `Worry.cia` for FBI, or put `Worry.3dsx` in `sdmc:/3ds/` and open it with the Homebrew Launcher. Latest files are on the [Releases](https://github.com/expliquemoi/worry/releases) page.
+With [Luma3DS](https://3ds.hacks.guide/) installed, get `Worry.cia` for FBI, or put `Worry.3dsx` in `sdmc:/3ds/` and open it with the Homebrew Launcher. Latest files are on the [Releases](https://github.com/expliquemoi/worry/releases) page.
 
 Worry stores its files in `sdmc:/3ds/worry`. Use a strong 2.4 GHz Wi-Fi connection for a stable stream.
 
@@ -78,7 +73,7 @@ On 3DS, press **A** to open a game and **A** again to play. Press **B** to retur
 
 **Set up each game once.** Save button mappings, layout, gyro sensitivity and bitrate per game. Browse your cached covers in All, Favourites or Recent, or use **Continue** to reopen your last game. Worry also includes eleven colour themes.
 
-**Use both screens.** The lower screen adds a touchpad, keyboard and extra controller buttons, including L3 and R3. Use gyro to aim and the built-in microphone for voice chat. See [Controls](docs/CONTROLS.md) for the full layout.
+**Use both screens.** The lower screen adds a touchpad, keyboard and extra controller buttons, including L3 and R3. Use gyro to aim and the built-in microphone for voice chat. The full controls guide is in the source archive (`docs/CONTROLS.md`).
 
 **Keep your place.** GeForce NOW shows a queue estimate and can alert you with a chime and notification light while the lid is closed. Worry checks your connection, suggests a bitrate, picks a fast server and tries to reconnect if Wi-Fi drops.
 
@@ -86,7 +81,7 @@ On 3DS, press **A** to open a game and **A** again to play. Press **B** to retur
 
 ## Privacy
 
-Sign in on NVIDIA's or Microsoft's own page using your phone or computer. Worry never needs your account password. Diagnostic reports and performance stats are opt-in. See [Privacy](docs/PRIVACY.md) for details on storage, network requests and retention.
+Sign in on NVIDIA's or Microsoft's own page using your phone or computer. Worry never needs your account password. Diagnostic reports and performance stats are opt-in. See `docs/PRIVACY.md` in the source archive for details on storage, network requests and retention.
 
 **Keep your login files private.** Never share `gfn-session.json`, `xcloud-login.json` or `steam-link.json` from your data folder. They can grant access to your accounts or PC.
 
@@ -98,9 +93,7 @@ On 3DS, attach `worry-diagnostic.txt` and `worry-diagnostic-previous.txt` from `
 
 ## Building
 
-Build for 3DS with devkitPro and `make`, or for Vita with VitaSDK and `tools/build-vita.sh`. The Android build uses Gradle and the NDK and runs in CI.
-
-[Build guide](docs/BUILDING.md) · [How Worry works](docs/HOW-PROJET-DEV-NATHAN-WORKS.md) · [Technical notes](docs/TECHNICAL.md)
+Build for 3DS with devkitPro and `make`, or for Vita with VitaSDK and `tools/build-vita.sh`. The Android build uses Gradle and the NDK and runs in CI. The build guide, how Worry works and the technical notes are in the `docs` folder of the source archive.
 
 ## Roadmap
 
@@ -123,13 +116,13 @@ These are planned or in progress. They are not finished yet.
 
 ## Getting help
 
-- [FAQ](docs/FAQ.md) · [Controls](docs/CONTROLS.md) · [Building](docs/BUILDING.md)
+- The FAQ, controls guide and build guide are in the `docs` folder of the source archive.
 - Bug reports: [GitHub Issues](https://github.com/expliquemoi/worry/issues/new)
 - Diagnostic reports: **Settings → System → Send diagnostic report** (3DS: attach `worry-diagnostic.txt` and the Luma dump).
 
 ## Credits
 
-Worry builds on the open-source OpenNOW family of GeForce NOW clients, especially OpenNOW-Switch and OpenNOW-Vita, and on libpeer, libsrtp, usrsctp, mbedTLS, libcurl, jansson, libopus, stb_image, citro2d and libctru. MVD and zoom work was informed by Moonlight-N3DS, and its moonlight-common-c 3DS socket code showed how to get the largest receive buffer the 3DS allows. Voice chat's echo cancellation and microphone setup follow TriCord, the 3DS Discord client. Steam Link was written from ihslib (with Simone Caronni's pairing key exchange), NSteamLink and SteamDatabase/Protobufs; Xbox Cloud Gaming from UnknownSKL's Greenlight, xbox-xcloud-player and xal-node. Xbox Remote Play was contributed by lucahttp, cross-checked against XStreaming and Better xCloud. Details in [THIRD_PARTY.md](THIRD_PARTY.md).
+Worry builds on the open-source OpenNOW family of GeForce NOW clients, especially OpenNOW-Switch and OpenNOW-Vita, and on libpeer, libsrtp, usrsctp, mbedTLS, libcurl, jansson, libopus, stb_image, citro2d and libctru. MVD and zoom work was informed by Moonlight-N3DS, and its moonlight-common-c 3DS socket code showed how to get the largest receive buffer the 3DS allows. Voice chat's echo cancellation and microphone setup follow TriCord, the 3DS Discord client. Steam Link was written from ihslib (with Simone Caronni's pairing key exchange), NSteamLink and SteamDatabase/Protobufs; Xbox Cloud Gaming from UnknownSKL's Greenlight, xbox-xcloud-player and xal-node. Xbox Remote Play was contributed by lucahttp, cross-checked against XStreaming and Better xCloud. Details are in `THIRD_PARTY.md` in the source archive.
 
 Worry's voice is VOICEVOX:春日部つむぎ. The Home Menu jingle and sound effects are original, made with `tools/audio`. Menu music comes from Pixabay under the Pixabay Content License.
 
@@ -137,6 +130,6 @@ GeForce NOW and NVIDIA are trademarks of NVIDIA Corporation. Xbox and Xbox Cloud
 
 ## License
 
-Worry is free software under the [GNU General Public License v3.0](LICENSE): you may use, study, share and modify it, and anything you distribute that is based on it must stay under the GPL with its source available. Third-party components keep their own licences; see [THIRD_PARTY.md](THIRD_PARTY.md).
+Worry is free software under the [GNU General Public License v3.0](https://www.gnu.org/licenses/gpl-3.0.html): you may use, study, share and modify it, and anything you distribute that is based on it must stay under the GPL with its source available. Third-party components keep their own licences; see `THIRD_PARTY.md` in the source archive.
 
 **Additional permission under GNU GPL version 3 section 7:** if you modify this program, or any covered work, by linking or combining it with OpenSSL (or a modified version of that library), containing parts covered by the terms of the OpenSSL or SSLeay licenses, the licensors of this program grant you additional permission to convey the resulting work. Corresponding Source for a non-source form of such a combination shall include the source code for the parts of OpenSSL used as well as that of the covered work. (The PS Vita build links OpenSSL 1.1.1 through libcurl.)
