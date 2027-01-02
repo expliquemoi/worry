@@ -131,5 +131,6 @@ if(WIN32)
   target_link_libraries(worry_desktop PRIVATE
       glfw OpenGL::GL opus mbedtls mbedx509 mbedcrypto aecm Threads::Threads z m
       ws2_32 winmm advapi32 bcrypt)
+  target_link_options(worry_desktop PRIVATE -static)
   set_target_properties(worry_desktop PROPERTIES WIN32_EXECUTABLE TRUE OUTPUT_NAME "Worry")
 endif()
