@@ -24,7 +24,7 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x macos/build.sh
-          (macos/build.sh 2>&1 | tee /tmp/build.log) || { echo "::error::$(grep -E 'error:|CMake Error|make.*Error|Undefined symbols' /tmp/build.log | head -12 | tr '\n' '|' | sed 's/%/%25/g')"; exit 1; }
+          (macos/build.sh 2>&1 | tee /tmp/build.log) || { echo "::error::$(grep -E 'error:|CMake Error|make.*Error|Undefined symbols|^  \"|referenced from' /tmp/build.log | head -14 | tr '\n' '|' | sed 's/%/%25/g')"; exit 1; }
           ARCHS=$(lipo -info macos/build/Worry.app/Contents/MacOS/Worry)
           echo "$ARCHS"
           echo "$ARCHS" | grep -q x86_64
