@@ -20,16 +20,15 @@ jobs:
       - name: Checkout Worry
         uses: actions/checkout@v4
 
-      - name: Build Worry.app (OpenGL desktop core, macOS 10.13+, universal)
+      - name: Build Worry.app (desktop app, macOS 10.13+)
         run: |
           set -euo pipefail
           chmod +x macos/build.sh
-          (macos/build.sh 2>&1 | tee /tmp/build.log) || { echo "::error::$(tail -25 /tmp/build.log | tr '\n' '|')"; exit 1; }
+          (macos/build.sh 2>&1 | tee /tmp/build.log) || { echo "::error::$(grep -E 'error:|CMake Error|make.*Error|Undefined symbols' /tmp/build.log | head -12 | tr '\n' '|' | sed 's/%/%25/g')"; exit 1; }
           ARCHS=$(lipo -info macos/build/Worry.app/Contents/MacOS/Worry)
           echo "$ARCHS"
           echo "$ARCHS" | grep -q x86_64
           echo "$ARCHS" | grep -q arm64
-          otool -l macos/build/Worry.app/Contents/MacOS/Worry | grep -A4 LC_BUILD_VERSION | head -20 || true
           plutil -lint macos/build/Worry.app/Contents/Info.plist
 
       - name: Package and publish
@@ -47,7 +46,7 @@ jobs:
           RELEASE_ID=$(curl -s -H "$AUTH" "$API/releases/tags/$TAG" | python3 -c "import sys,json; print(json.load(sys.stdin).get('id',''))")
           if [ -z "$RELEASE_ID" ]; then
             curl -sf -X POST -H "$AUTH" -H "Content-Type: application/json" "$API/releases" \
-              -d "{\"tag_name\":\"$TAG\",\"name\":\"Worry macOS (preview shell)\",\"body\":\"Worry for macOS 10.13 High Sierra and later (universal: Intel + Apple Silicon).\",\"draft\":false,\"prerelease\":true}" \
+              -d "{\"tag_name\":\"$TAG\",\"name\":\"Worry macOS (preview shell)\",\"body\":\"Worry for macOS 10.13 High Sierra and later on Intel, macOS 11+ on Apple Silicon.\",\"draft\":false,\"prerelease\":true}" \
               -o /tmp/release.json
             RELEASE_ID=$(python3 -c "import json; print(json.load(open('/tmp/release.json'))['id'])")
           fi

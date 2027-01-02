@@ -31,7 +31,7 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x windows/build.sh
-          (windows/build.sh 2>&1 | tee /tmp/build.log) || { echo "::error::$(tail -80 /tmp/build.log | tr '\n' '|' | sed 's/%/%25/g')"; exit 1; }
+          (windows/build.sh 2>&1 | tee /tmp/build.log) || { echo "::error::$(grep -E 'error:|CMake Error|FAILED|undefined reference|ninja: build stopped' /tmp/build.log | head -12 | tr '\n' '|' | sed 's/%/%25/g')"; exit 1; }
 
       - name: Package and publish
         shell: msys2 {0}
