@@ -1,0 +1,57 @@
+name: Build Worry (macOS)
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'macos/**'
+      - '.github/workflows/macos.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    runs-on: macos-13
+    steps:
+      - name: Checkout Worry
+        uses: actions/checkout@v4
+
+      - name: Build Worry.app (macOS 10.15+)
+        run: |
+          set -euo pipefail
+          chmod +x macos/build.sh
+          macos/build.sh
+          lipo -info macos/build/Worry.app/Contents/MacOS/Worry
+          plutil -lint macos/build/Worry.app/Contents/Info.plist
+
+      - name: Package and publish
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          cd macos/build
+          ditto -c -k --keepParent Worry.app /tmp/Worry-macOS.zip
+          shasum -a 256 /tmp/Worry-macOS.zip > /tmp/SHA256SUMS-macOS
+          cat /tmp/SHA256SUMS-macOS
+          API="https://api.github.com/repos/expliquemoi/worry"
+          AUTH="Authorization: Bearer $GITHUB_TOKEN"
+          TAG="macos-catalina"
+          RELEASE_ID=$(curl -s -H "$AUTH" "$API/releases/tags/$TAG" | python3 -c "import sys,json; print(json.load(sys.stdin).get('id',''))")
+          if [ -z "$RELEASE_ID" ]; then
+            curl -sf -X POST -H "$AUTH" -H "Content-Type: application/json" "$API/releases" \
+              -d "{\"tag_name\":\"$TAG\",\"name\":\"Worry macOS (preview)\",\"body\":\"Worry for macOS 10.15 Catalina and later. Native app shell: the window opens, but the streaming engine is not ported yet.\",\"draft\":false,\"prerelease\":true}" \
+              -o /tmp/release.json
+            RELEASE_ID=$(python3 -c "import json; print(json.load(open('/tmp/release.json'))['id'])")
+          fi
+          echo "Release $TAG id $RELEASE_ID"
+          for FILE in Worry-macOS.zip SHA256SUMS-macOS; do
+            OLD=$(curl -s -H "$AUTH" "$API/releases/$RELEASE_ID/assets?per_page=100" | python3 -c "import sys,json; [print(a['id']) for a in json.load(sys.stdin) if a['name']=='$FILE']")
+            for ID in $OLD; do curl -s -X DELETE -H "$AUTH" "$API/releases/assets/$ID"; done
+            if [ "$FILE" = "Worry-macOS.zip" ]; then SRC=/tmp/Worry-macOS.zip; else SRC=/tmp/SHA256SUMS-macOS; fi
+            curl -sf -X POST -H "$AUTH" -H "Content-Type: application/octet-stream" \
+              "https://uploads.github.com/repos/expliquemoi/worry/releases/$RELEASE_ID/assets?name=$FILE" \
+              --data-binary "@$SRC" -o /tmp/asset.json
+            python3 -c "import json; d=json.load(open('/tmp/asset.json')); print('uploaded', d.get('name'), d.get('browser_download_url'))"
+          done
