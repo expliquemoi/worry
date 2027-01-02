@@ -3,6 +3,10 @@
 </p>
 
 <p align="center">
+  <strong>English</strong> &nbsp; · &nbsp; <a href="README.fr.md">Français</a>
+</p>
+
+<p align="center">
   <strong>Stream games from the cloud, your Xbox or your PC to your handheld.</strong><br>
   Free, open-source homebrew for the New Nintendo 3DS family, with builds for PS Vita, PS TV and Android.
 </p>
@@ -106,7 +110,9 @@ On 3DS, attach `worry-diagnostic.txt` and `worry-diagnostic-previous.txt` from `
 
 ## Building
 
-Build for 3DS with devkitPro and `make`, or for Vita with VitaSDK and `tools/build-vita.sh`. The Android build uses Gradle and the NDK and runs in CI. [Build guide](docs/BUILDING.md) · [How Worry works](docs/HOW-PROJET-DEV-NATHAN-WORKS.md) · [Technical notes](docs/TECHNICAL.md)
+Build for 3DS with devkitPro and `make`, or for Vita with VitaSDK and `tools/build-vita.sh`. The Android build uses Gradle and the NDK and runs in CI.
+
+[Build guide](docs/BUILDING.md) · [How Worry works](docs/HOW-PROJET-DEV-NATHAN-WORKS.md) · [Technical notes](docs/TECHNICAL.md)
 
 ## Roadmap
 
