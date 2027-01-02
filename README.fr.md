@@ -39,7 +39,7 @@ Worry s'appelait avant Projet Dev. Vos sauvegardes, vos connexions et vos régla
 | New 3DS / New 3DS XL / New 2DS XL | Stable | Décodeur vidéo matériel, deux écrans, thèmes du menu HOME. |
 | PS Vita / PS TV | Première version | Remplit l'écran ; le pavé tactile arrière sert de L2 / R2 / L3 / R3. |
 | Android | Prototype | Vrai réseau HTTPS (libcurl + mbedTLS), manette tactile, rythme d'images. L'affichage vidéo et les tests sur appareil sont encore en cours. |
-| macOS 10.15 Catalina et plus | Coque d'aperçu | Fenêtre OpenGL native (GLFW) avec clavier et manette. Les écrans et le moteur de streaming de Worry ne sont pas encore branchés. |
+| macOS 10.13 High Sierra et plus (Intel) · macOS 11 et plus (Apple Silicon) | Coque d'aperçu | Fenêtre OpenGL native (GLFW) avec clavier et manette. Les écrans et le moteur de streaming de Worry ne sont pas encore branchés. |
 | Windows 10 / 11 | Coque d'aperçu | Même noyau bureau que macOS : fenêtre OpenGL native et clavier/manette. Les écrans et le moteur de streaming de Worry ne sont pas encore branchés. |
 
 La 3DS d'origine, la 3DS XL et la 2DS n'ont pas le décodeur vidéo requis et ne sont pas prises en charge.
@@ -83,7 +83,7 @@ Commandes au clavier :
 
 Une manette standard (la première connectée) est mappée de la même façon.
 
-Téléchargements : [Worry-macOS.zip](https://github.com/expliquemoi/worry/releases/download/macos-catalina/Worry-macOS.zip) (macOS 10.15 et plus, universel) · [Worry-Windows.zip](https://github.com/expliquemoi/worry/releases/download/windows-prototype/Worry-Windows.zip) (Windows 10/11).
+Téléchargements : [Worry-macOS.zip](https://github.com/expliquemoi/worry/releases/download/macos-catalina/Worry-macOS.zip) (macOS 10.13 et plus sur Intel, macOS 11 et plus sur Apple Silicon ; binaire universel) · [Worry-Windows.zip](https://github.com/expliquemoi/worry/releases/download/windows-prototype/Worry-Windows.zip) (Windows 10/11).
 
 L'application macOS n'est pas signée : clic droit puis Ouvrir la première fois. Sur Windows, choisissez « Informations complémentaires → Exécuter quand même » si SmartScreen apparaît.
 
@@ -151,7 +151,7 @@ Voici ce qui est prévu ou en cours. Ce n'est pas encore terminé.
 - Une recherche latérale pour trouver un jeu rapidement dans vos bibliothèques : pas encore implémentée.
 - Plusieurs comptes par catégorie, avec des sauvegardes et des bibliothèques séparées : base ajoutée (création, nom et sélection de compte ; les sauvegardes et bibliothèques GeForce NOW sont rangées par compte). Le stockage par compte pour Xbox et Steam Link n'est pas encore branché.
 - Android : l'affichage vidéo est branché au décodeur MediaCodec par une surface en superposition ; la manette tactile comprend L2 / R2 / L3 / R3 ; le réseau utilise un vrai HTTPS (libcurl + mbedTLS). Une vérification sur appareil reste à faire.
-- Portage bureau (macOS Catalina et Windows 10/11) : commencé. Le noyau bureau dans `desktop/` compile une fenêtre OpenGL native avec clavier et manette ; les écrans, le son et le moteur de streaming de Worry ne sont pas encore portés.
+- Portage bureau (macOS et Windows 10/11) : commencé. Le noyau bureau dans `desktop/` compile une fenêtre OpenGL native avec clavier et manette ; les écrans, le son et le moteur de streaming de Worry ne sont pas encore portés.
 
 ## État actuel (janvier 2027)
 
@@ -159,7 +159,7 @@ Voici ce qui est prévu ou en cours. Ce n'est pas encore terminé.
 - Les versions 3DS et Vita sont publiées sur la page [Releases](https://github.com/expliquemoi/worry/releases).
 - Les versions Android sont publiées sous `android-prototype` et restent un prototype : le réseau est réel (libcurl + mbedTLS), la manette tactile fonctionne et la vidéo se décode maintenant à l'écran. Attendez-vous à des défauts.
 - Retro (3DS) : les jeux homebrew Game Boy et Game Boy Color de Homebrew Hub sont jouables. Appuyez sur SELECT dans la liste pour chercher par nom. Il n'y a pas encore de son, et les jeux Game Boy Color s'affichent avec les quatre nuances de vert de la Game Boy. Les autres consoles ne sont pas encore diffusées.
-- Aperçus bureau (macOS 10.15+ et Windows 10/11) : la fenêtre OpenGL et le clavier/manette fonctionnent. Aucun écran de Worry, pas de streaming ni de Retro.
+- Aperçus bureau (macOS 10.13+ sur Intel, macOS 11+ sur Apple Silicon, Windows 10/11) : la fenêtre OpenGL et le clavier/manette fonctionnent. Aucun écran de Worry, pas de streaming ni de Retro.
 - La recherche latérale n'est pas implémentée.
 - Multi-comptes : la création, le nom et la sélection de compte fonctionnent ; GeForce NOW range les sauvegardes et les bibliothèques par compte. Le stockage par compte pour Xbox et Steam Link n'est pas encore branché.
 
