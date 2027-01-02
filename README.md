@@ -1,6 +1,4 @@
-<p align="center">
-  <img src="resources/banner.png" width="512" alt="Worry">
-</p>
+<h1 align="center">Worry</h1>
 
 <p align="center">
   <strong>Stream games from the cloud, your Xbox or your PC to your handheld.</strong><br>
