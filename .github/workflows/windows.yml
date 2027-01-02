@@ -24,14 +24,14 @@ jobs:
         with:
           msystem: MINGW64
           update: true
-          install: mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-ninja mingw-w64-x86_64-python zip jq
+          install: mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-ninja mingw-w64-x86_64-python mingw-w64-x86_64-zlib zip jq
 
       - name: Build Worry.exe (desktop app)
         shell: msys2 {0}
         run: |
           set -euo pipefail
           chmod +x windows/build.sh
-          (windows/build.sh 2>&1 | tee /tmp/build.log) || { echo "::error::$(grep -E 'error:|CMake Error|FAILED|undefined reference|ninja: build stopped' /tmp/build.log | head -12 | tr '\n' '|' | sed 's/%/%25/g')"; exit 1; }
+          (windows/build.sh 2>&1 | tee /tmp/build.log) || { echo "::error::$(grep -E 'error:|CMake Error|FAILED|undefined reference|ninja: build stopped' /tmp/build.log | head -14 | tr '\n' '|' | sed 's/%/%25/g')"; exit 1; }
 
       - name: Package and publish
         shell: msys2 {0}

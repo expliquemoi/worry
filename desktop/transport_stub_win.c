@@ -1,6 +1,7 @@
 #include "webrtc_transport.h"
 
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 
 /* Windows network stand-in for source/webrtc_transport.c (libpeer is POSIX
