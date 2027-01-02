@@ -3,13 +3,13 @@ project(worry_desktop C CXX ASM)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5 CACHE STRING "" FORCE)
 
 if(APPLE)
   set(CMAKE_OSX_DEPLOYMENT_TARGET "10.13" CACHE STRING "" FORCE)
   set(CMAKE_OSX_ARCHITECTURES "x86_64;arm64" CACHE STRING "" FORCE)
 endif()
 
-# The shared app was written for gcc/newlib: clang warnings must not stop us.
 add_compile_options(-Wno-format-security -Wno-error)
 
 set(ROOT "${CMAKE_CURRENT_LIST_DIR}/..")
@@ -40,7 +40,6 @@ FetchContent_MakeAvailable(glfw opus)
 find_package(OpenGL REQUIRED)
 find_package(Threads REQUIRED)
 
-# Embedded assets (UI PNGs, sounds, font, CA bundle).
 execute_process(
   COMMAND python3 "${CMAKE_CURRENT_LIST_DIR}/tools/embed_assets.py" "${CMAKE_CURRENT_BINARY_DIR}/generated/assets.S"
   RESULT_VARIABLE ASSETS_RESULT
@@ -49,9 +48,6 @@ if(NOT ASSETS_RESULT EQUAL 0)
   message(FATAL_ERROR "embed_assets.py failed: ${ASSETS_RESULT}")
 endif()
 
-# The whole shared app (menus, settings, network, streaming), except the
-# unfinished webrtc_peer.c. The single-screen menus are the Vita's screens.c,
-# drawn into the software framebuffer by source/android/ui.c and ui_art.c.
 file(GLOB SHARED_APP_SOURCES "${ROOT}/source/*.c")
 list(FILTER SHARED_APP_SOURCES EXCLUDE REGEX "webrtc_peer\\.c$")
 
