@@ -39,7 +39,7 @@ Worry was formerly called Projet Dev. Your save data, logins and settings are mi
 | New 3DS / New 3DS XL / New 2DS XL | Stable | Hardware video decoder, two screens, HOME Menu themes. |
 | PS Vita / PS TV | Early release | Fills the screen; rear touchpad acts as L2 / R2 / L3 / R3. |
 | Android | Prototype | Real HTTPS networking (libcurl + mbedTLS), touch gamepad, frame pacing. Video display and on-device testing still in progress. |
-| macOS 10.15 Catalina and later | Preview shell | Native OpenGL window (GLFW) with keyboard and gamepad input. Worry's screens and streaming engine are not wired yet. |
+| macOS 10.13 High Sierra and later (Intel) · macOS 11 and later (Apple Silicon) | Preview shell | Native OpenGL window (GLFW) with keyboard and gamepad input. Worry's screens and streaming engine are not wired yet. |
 | Windows 10 / 11 | Preview shell | Same desktop core as macOS: native OpenGL window and keyboard/gamepad input. Worry's screens and streaming engine are not wired yet. |
 
 The original 3DS, 3DS XL and 2DS lack the required video decoder and are not supported.
@@ -83,7 +83,7 @@ Keyboard controls:
 
 A standard gamepad (the first one connected) is mapped the same way.
 
-Downloads: [Worry-macOS.zip](https://github.com/expliquemoi/worry/releases/download/macos-catalina/Worry-macOS.zip) (macOS 10.15+, universal) · [Worry-Windows.zip](https://github.com/expliquemoi/worry/releases/download/windows-prototype/Worry-Windows.zip) (Windows 10/11).
+Downloads: [Worry-macOS.zip](https://github.com/expliquemoi/worry/releases/download/macos-catalina/Worry-macOS.zip) (macOS 10.13+ on Intel, macOS 11+ on Apple Silicon; universal binary) · [Worry-Windows.zip](https://github.com/expliquemoi/worry/releases/download/windows-prototype/Worry-Windows.zip) (Windows 10/11).
 
 The macOS app is unsigned: right-click and choose Open the first time. On Windows, choose "More info → Run anyway" if SmartScreen appears.
 
@@ -151,7 +151,7 @@ These are planned or in progress. They are not finished yet.
 - A sidebar search to find a game quickly across your libraries: not implemented yet.
 - Several accounts per category, with separate saves and libraries: foundation added (account creation, naming and selection; GeForce NOW saves and libraries are stored per account). Xbox and Steam Link per-account storage is not wired yet.
 - Android: video display is wired to the MediaCodec decoder through an overlay surface; the touch gamepad includes L2 / R2 / L3 / R3; networking uses real HTTPS (libcurl + mbedTLS). On-device verification is still needed.
-- Desktop port (macOS Catalina and Windows 10/11): started. The desktop core in `desktop/` builds a native OpenGL window with keyboard and gamepad input; Worry's screens, sound and streaming engine are not ported yet.
+- Desktop port (macOS and Windows 10/11): started. The desktop core in `desktop/` builds a native OpenGL window with keyboard and gamepad input; Worry's screens, sound and streaming engine are not ported yet.
 
 ## Current status (January 2027)
 
@@ -159,7 +159,7 @@ These are planned or in progress. They are not finished yet.
 - 3DS and Vita builds are published on the [Releases](https://github.com/expliquemoi/worry/releases) page.
 - Android builds are published as `android-prototype` and are still a prototype: networking is real (libcurl + mbedTLS), the touch gamepad works, and video now decodes to the screen. Expect rough edges.
 - Retro (3DS): Game Boy and Game Boy Color homebrew from Homebrew Hub are playable. Press SELECT in the game list to search by name. There is no sound yet, and Game Boy Color games show in the four green Game Boy shades. The other consoles do not stream yet.
-- Desktop previews (macOS 10.15+ and Windows 10/11): OpenGL window and keyboard/gamepad input work. No Worry screens, streaming or Retro yet.
+- Desktop previews (macOS 10.13+ on Intel, macOS 11+ on Apple Silicon, Windows 10/11): OpenGL window and keyboard/gamepad input work. No Worry screens, streaming or Retro yet.
 - Sidebar search is not implemented yet.
 - Multi-account: account creation, naming and selection work; GeForce NOW stores saves and libraries per account. Xbox and Steam Link per-account storage is not wired yet.
 
