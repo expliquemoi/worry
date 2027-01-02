@@ -10,7 +10,7 @@ if(APPLE)
   set(CMAKE_OSX_ARCHITECTURES "x86_64;arm64" CACHE STRING "" FORCE)
 endif()
 
-add_compile_options(-Wno-format-security -Wno-error)
+add_compile_options(-Wno-format-security -Wno-error -Wno-error=incompatible-pointer-types -Wno-error=int-conversion)
 
 set(ROOT "${CMAKE_CURRENT_LIST_DIR}/..")
 set(WORRY_DESKTOP ON CACHE BOOL "" FORCE)
@@ -104,7 +104,7 @@ set_source_files_properties("${ROOT}/source/main.c" PROPERTIES COMPILE_DEFINITIO
 
 target_compile_definitions(worry_desktop PRIVATE WORRY_DESKTOP=1 APP_VERSION="0.3-desktop")
 target_compile_options(worry_desktop PRIVATE -O2 -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare
-    -Wno-unused-function -Wno-format-security -Wno-error)
+    -Wno-unused-function -Wno-format-security -Wno-error -Wno-error=incompatible-pointer-types)
 if(WIN32)
   target_compile_options(worry_desktop PRIVATE -include "${CMAKE_CURRENT_LIST_DIR}/compat/win_prefix.h")
 endif()
