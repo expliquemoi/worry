@@ -55,11 +55,11 @@ static void map_mouse(GLFWwindow *win, double *fx, double *fy)
     int ww = 960, wh = 544;
     glfwGetWindowSize(win, &ww, &wh);
     if (ww <= 0 || wh <= 0) {
-        *fx = *fy = 0.0f;
+        *fx = *fy = 0.0;
         return;
     }
-    *fx = (float)(g_mouse_x * 960.0 / (double)ww);
-    *fy = (float)(g_mouse_y * 544.0 / (double)wh);
+    *fx = g_mouse_x * 960.0 / (double)ww;
+    *fy = g_mouse_y * 544.0 / (double)wh;
 }
 
 static void mouse_button_callback(GLFWwindow *win, int button, int action, int mods)
@@ -155,9 +155,9 @@ void plat_input_scan(void)
     in->rear_count = 0;
     if (g_mouse_down) {
         GLFWwindow *win = desktop_window();
-        float fx = 0.0f, fy = 0.0f;
+        double fx = 0.0, fy = 0.0;
         if (win) map_mouse(win, &fx, &fy);
-        int px = (int)(fx + 0.5f), py = (int)(fy + 0.5f);
+        int px = (int)(fx + 0.5), py = (int)(fy + 0.5);
         if (px < 0) px = 0;
         if (px >= PLAT_TOUCH_WIDTH) px = PLAT_TOUCH_WIDTH - 1;
         if (py < 0) py = 0;

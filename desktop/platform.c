@@ -22,11 +22,27 @@
 
 #define UNIX_TO_1900_MS 2208988800000ull
 
+#ifdef _WIN32
+/* MinGW's UCRT headers may not expose timespec_get: read the Windows clock
+ * directly and convert it to a realtime timespec (Unix epoch). */
+static void win_realtime(struct timespec *ts)
+{
+    FILETIME ft;
+    GetSystemTimeAsFileTime(&ft);
+    ULARGE_INTEGER value;
+    value.LowPart = ft.dwLowDateTime;
+    value.HighPart = ft.dwHighDateTime;
+    const u64 since_unix = value.QuadPart - 116444736000000000ull;
+    ts->tv_sec = (time_t)(since_unix / 10000000ull);
+    ts->tv_nsec = (long)((since_unix % 10000000ull) * 100ull);
+}
+#endif
+
 u64 plat_time_ms(void)
 {
     struct timespec ts;
 #ifdef _WIN32
-    timespec_get(&ts, TIME_UTC);
+    win_realtime(&ts);
 #else
     if (clock_gettime(CLOCK_REALTIME, &ts) != 0) return 0;
 #endif
@@ -35,13 +51,13 @@ u64 plat_time_ms(void)
 
 u64 plat_ticks(void)
 {
-    struct timespec ts;
 #ifdef _WIN32
-    timespec_get(&ts, TIME_UTC);
+    return (u64)GetTickCount64() * 1000ull;
 #else
+    struct timespec ts;
     if (clock_gettime(CLOCK_MONOTONIC, &ts) != 0) return 0;
-#endif
     return (u64)ts.tv_sec * 1000000ull + (u64)ts.tv_nsec / 1000ull;
+#endif
 }
 
 void plat_sleep_ns(s64 ns)
@@ -137,7 +153,11 @@ int plat_event_wait_timeout(PlatEvent *event, s64 timeout_ns)
         return 0;
     }
     struct timespec deadline;
+#ifdef _WIN32
+    win_realtime(&deadline);
+#else
     timespec_get(&deadline, TIME_UTC);
+#endif
     deadline.tv_sec += (time_t)(timeout_ns / 1000000000);
     deadline.tv_nsec += (long)(timeout_ns % 1000000000);
     if (deadline.tv_nsec >= 1000000000) {
