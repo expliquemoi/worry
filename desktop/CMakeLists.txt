@@ -85,6 +85,7 @@ add_executable(worry_desktop
     "${CMAKE_CURRENT_LIST_DIR}/keyboard.c"
     "${CMAKE_CURRENT_LIST_DIR}/package.c"
     "${CMAKE_CURRENT_LIST_DIR}/shortcut.c"
+    "${CMAKE_CURRENT_LIST_DIR}/video.c"
     "${CMAKE_CURRENT_BINARY_DIR}/generated/assets.S"
 )
 
@@ -106,7 +107,7 @@ target_include_directories(worry_desktop PRIVATE
     "${ROOT}/vendor/stb"
     "${CMAKE_BINARY_DIR}/transport_build/include")
 target_link_libraries(worry_desktop PRIVATE
-    glfw OpenGL::GL opus peer srtp2 mbedtls mbedx509 mbedcrypto aecm Threads::Threads m)
+    glfw OpenGL::GL opus peer srtp2 mbedtls mbedx509 mbedcrypto aecm Threads::Threads z m)
 if(APPLE)
   target_link_libraries(worry_desktop PRIVATE "-framework AudioToolbox")
 endif()
