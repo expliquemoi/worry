@@ -64,6 +64,9 @@ if(WIN32)
   # transport stub so the menus, sound and input work; streams stay unavailable.
   set(WORRY_STUB_TRANSPORT ON CACHE BOOL "" FORCE)
   list(FILTER SHARED_APP_SOURCES EXCLUDE REGEX "webrtc_transport\\.c$")
+  list(FILTER SHARED_APP_SOURCES EXCLUDE REGEX "xcloud_stream\\.c$")
+  list(FILTER SHARED_APP_SOURCES EXCLUDE REGEX "net_probe\\.c$")
+  list(FILTER SHARED_APP_SOURCES EXCLUDE REGEX "phone_keyboard\\.c$")
 endif()
 
 add_subdirectory("${ROOT}/transport" transport_build)
@@ -81,7 +84,9 @@ set(DESKTOP_SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/shortcut.c"
     "${CMAKE_CURRENT_LIST_DIR}/video.c")
 if(WIN32)
-  list(APPEND DESKTOP_SOURCES "${CMAKE_CURRENT_LIST_DIR}/transport_stub_win.c")
+  list(APPEND DESKTOP_SOURCES
+      "${CMAKE_CURRENT_LIST_DIR}/transport_stub_win.c"
+      "${CMAKE_CURRENT_LIST_DIR}/win_stubs.c")
 endif()
 
 add_executable(worry_desktop
