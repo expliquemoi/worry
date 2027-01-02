@@ -31,7 +31,7 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x windows/build.sh
-          windows/build.sh
+          (windows/build.sh 2>&1 | tee /tmp/build.log) || { echo "::error::$(tail -25 /tmp/build.log | tr '\n' '|')"; exit 1; }
 
       - name: Package and publish
         shell: msys2 {0}
