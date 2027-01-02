@@ -2,6 +2,11 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#ifdef _WIN32
+#include <direct.h>
+#else
+#include <unistd.h>
+#endif
 
 /* Desktop entry: move to the user's home folder so the relative Worry data
  * folder lands where the user can write, then run the shared app. The shared
