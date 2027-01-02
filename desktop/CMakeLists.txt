@@ -20,8 +20,10 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(glfw)
 
+find_package(OpenGL REQUIRED)
+
 add_executable(worry_desktop main.c)
-target_link_libraries(worry_desktop PRIVATE glfw m)
+target_link_libraries(worry_desktop PRIVATE glfw OpenGL::GL m)
 if(WIN32)
   set_target_properties(worry_desktop PROPERTIES WIN32_EXECUTABLE TRUE OUTPUT_NAME "Worry")
 endif()
