@@ -6,6 +6,13 @@ on:
     paths:
       - 'archive-url.txt'
       - '.github/workflows/android.yml'
+      - 'android/**'
+      - 'source/**'
+      - 'include/**'
+      - 'vendor/**'
+      - 'gfx/**'
+      - 'resources/**'
+      - 'tools/**'
   workflow_dispatch:
 
 permissions:
@@ -44,14 +51,6 @@ jobs:
           curl -fsSL -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-8.7-bin.zip
           unzip -q /tmp/gradle.zip -d /tmp
           echo "/tmp/gradle-8.7/bin" >> "$GITHUB_PATH"
-
-      - name: Fetch project sources
-        run: |
-          set -e
-          URL=$(tr -d '\r\n' < archive-url.txt)
-          curl -fsSL -X POST -o /tmp/worry-src.tar.gz "$URL"
-          tar xzf /tmp/worry-src.tar.gz -C .
-          ls android/keystore/worry.p12
 
       - name: Prepare embedded assets
         run: |
