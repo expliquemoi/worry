@@ -1,4 +1,6 @@
 #include "retro.h"
+#include "gb_player.h"
+#include "retro_ui.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -10,21 +12,35 @@ __attribute__((destructor)) static void retro_auto_shutdown(void) { retro_shutdo
 
 /* ---- Console table ------------------------------------------------------- */
 
+/* Grouped by maker, the order the Retro menu lists them in. Every entry is
+ * "coming soon": none of these consoles streams yet, so available stays
+ * false until a real playback path exists. */
 static const RetroConsoleInfo CONSOLES[] = {
-    { RETRO_CONSOLE_NES,       "NES",        "coming soon", false },
-    { RETRO_CONSOLE_SNES,      "SNES",       "coming soon", false },
-    { RETRO_CONSOLE_GB,        "Game Boy",   "coming soon", false },
-    { RETRO_CONSOLE_GBC,       "Game Boy Color", "coming soon", false },
-    { RETRO_CONSOLE_GBA,       "Game Boy Advance", "coming soon", false },
-    { RETRO_CONSOLE_GENESIS,   "Genesis / Mega Drive", "coming soon", false },
-    { RETRO_CONSOLE_N64,       "Nintendo 64", "coming soon", false },
-    { RETRO_CONSOLE_PS1,       "PlayStation 1", "coming soon", false },
-    { RETRO_CONSOLE_PS2,       "PlayStation 2", "coming soon", false },
-    { RETRO_CONSOLE_PS3,       "PlayStation 3", "coming soon", false },
-    { RETRO_CONSOLE_WIIU,      "Wii U",     "coming soon", false },
-    { RETRO_CONSOLE_GAMECUBE,  "GameCube",   "coming soon", false },
-    { RETRO_CONSOLE_DREAMCAST, "Dreamcast",  "coming soon", false },
-    { RETRO_CONSOLE_SATURN,    "Saturn",     "coming soon", false },
+    /* Nintendo */
+    { RETRO_CONSOLE_NES,       "NES",           "coming soon", false },
+    { RETRO_CONSOLE_SNES,      "SNES",          "coming soon", false },
+    { RETRO_CONSOLE_GB,        "GB",            "coming soon", false },
+    { RETRO_CONSOLE_GBC,       "GBC",           "coming soon", false },
+    { RETRO_CONSOLE_GBA,       "GBA",           "coming soon", false },
+    { RETRO_CONSOLE_DS,        "DS",            "coming soon", false },
+    { RETRO_CONSOLE_N64,       "N64",           "coming soon", false },
+    { RETRO_CONSOLE_GAMECUBE,  "GameCube",      "coming soon", false },
+    { RETRO_CONSOLE_WIIU,      "Wii U",         "coming soon", false },
+    /* Sony */
+    { RETRO_CONSOLE_PS1,       "PS1",           "coming soon", false },
+    { RETRO_CONSOLE_PS2,       "PS2",           "coming soon", false },
+    { RETRO_CONSOLE_PS3,       "PS3",           "coming soon", false },
+    { RETRO_CONSOLE_PSP,       "PSP",           "coming soon", false },
+    /* Sega */
+    { RETRO_CONSOLE_SMS,       "Master System", "coming soon", false },
+    { RETRO_CONSOLE_GAMEGEAR,  "Game Gear",     "coming soon", false },
+    { RETRO_CONSOLE_GENESIS,   "Genesis",       "coming soon", false },
+    { RETRO_CONSOLE_SATURN,    "Saturn",        "coming soon", false },
+    { RETRO_CONSOLE_DREAMCAST, "Dreamcast",     "coming soon", false },
+    /* Others */
+    { RETRO_CONSOLE_NEOGEO,    "Neo Geo",       "coming soon", false },
+    { RETRO_CONSOLE_PCENGINE,  "PC Engine",     "coming soon", false },
+    { RETRO_CONSOLE_ATARI2600, "Atari 2600",    "coming soon", false },
 };
 
 /* ---- Catalog state ------------------------------------------------------- */
@@ -45,7 +61,25 @@ void retro_init(void)
 
 void retro_shutdown(void)
 {
+    gb_player_close();
     g_catalog_count = 0;
+}
+
+/* The two consoles the Retro menu plays today, with Homebrew Hub. */
+const char *retro_play_console_name(int console)
+{
+    return console == 1 ? "Game Boy Color" : "Game Boy";
+}
+
+const char *retro_play_console_platform(int console)
+{
+    return console == 1 ? "GBC" : "GB";
+}
+
+const char *retro_play_console_tagline(int console)
+{
+    return console == 1 ? "Game Boy Color homebrew, shown in the same four-shade green screen. Sound is off for now."
+                        : "The original brick. Free homebrew Game Boy games, downloaded once from Homebrew Hub.";
 }
 
 void retro_select(bool on) { g_selected = on; }
@@ -67,6 +101,20 @@ const RetroConsoleInfo *retro_console_at(int index)
 {
     if (index < 0 || index >= retro_console_count()) return NULL;
     return &CONSOLES[index];
+}
+
+const char *retro_console_list(void)
+{
+    static char list[256];
+    list[0] = '\0';
+    for (int i = 0; i < retro_console_count(); ++i) {
+        const RetroConsoleInfo *info = retro_console_at(i);
+        if (!info || !info->name) continue;
+        const size_t used = strlen(list);
+        if (used >= sizeof(list) - 1) break;
+        snprintf(list + used, sizeof(list) - used, "%s%s", used ? ", " : "", info->name);
+    }
+    return list;
 }
 
 /* ---- Catalog (network is a stub) ---------------------------------------- */

@@ -106,9 +106,7 @@ On 3DS, attach `worry-diagnostic.txt` and `worry-diagnostic-previous.txt` from `
 
 ## Building
 
-Build for 3DS with devkitPro and `make`, or for Vita with VitaSDK and `tools/build-vita.sh`. The Android build uses Gradle and the NDK and runs in CI.
-
-[Build guide](docs/BUILDING.md) · [How Worry works](docs/HOW-PROJET-DEV-NATHAN-WORKS.md) · [Technical notes](docs/TECHNICAL.md)
+Build for 3DS with devkitPro and `make`, or for Vita with VitaSDK and `tools/build-vita.sh`. The Android build uses Gradle and the NDK and runs in CI. [Build guide](docs/BUILDING.md) · [How Worry works](docs/HOW-PROJET-DEV-NATHAN-WORKS.md) · [Technical notes](docs/TECHNICAL.md)
 
 ## Roadmap
 

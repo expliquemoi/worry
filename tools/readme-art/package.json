@@ -1,0 +1,10 @@
+{
+  "name": "projetdev-readme-art",
+  "private": true,
+  "description": "Renders the images on Worry's GitHub page",
+  "scripts": { "render": "node render.js" },
+  "dependencies": {
+    "@fontsource/montserrat": "^5.0.0",
+    "playwright": "*"
+  }
+}

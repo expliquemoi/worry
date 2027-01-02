@@ -1,0 +1,192 @@
+#include "file_worker.h"
+#include "platform.h"
+
+#include <stdio.h>
+#include <string.h>
+
+#include "diagnostic.h"
+#include "json_file.h"
+
+enum { JOB_SAVE, JOB_APPEND, JOB_REMOVE };
+enum { QUEUE_MAX = 24, PATH_MAX_LENGTH = 96 };
+/* A write slower than this is logged with the file's name. */
+#define SLOW_WRITE_MS 400
+
+typedef struct {
+    int kind;
+    char path[PATH_MAX_LENGTH];
+    json_t *data;
+    size_t keep, flags;
+} Job;
+
+static Job g_queue[QUEUE_MAX];
+static unsigned g_head, g_count;
+/* Jobs taken off the queue but not finished (for flush). */
+static unsigned g_running;
+static PlatLock g_lock = PLAT_LOCK_INIT;
+static PlatEvent g_wake, g_idle;
+static PlatThread g_thread;
+static bool g_started, g_quit;
+static volatile unsigned g_failed_writes;
+
+unsigned file_worker_failed_writes(void) { return g_failed_writes; }
+
+static const char *base_name(const char *path)
+{
+    const char *slash = strrchr(path, '/');
+    return slash ? slash + 1 : path;
+}
+
+static void run(Job *job)
+{
+    const u64 start = plat_time_ms();
+    switch (job->kind) {
+    case JOB_SAVE:
+        if (!json_file_save(job->data, job->path, job->flags)) {
+            diagnostic_log("FILE", "could not write %s", base_name(job->path));
+            ++g_failed_writes;
+        }
+        break;
+    case JOB_APPEND: {
+        json_t *list = json_file_load(job->path);
+        if (!json_is_array(list)) {
+            json_decref(list);
+            list = json_array();
+        }
+        json_array_append(list, job->data);
+        while (job->keep && json_array_size(list) > job->keep) json_array_remove(list, 0);
+        if (!json_file_save(list, job->path, job->flags)) {
+            diagnostic_log("FILE", "could not write %s", base_name(job->path));
+            ++g_failed_writes;
+        }
+        json_decref(list);
+        break;
+    }
+    case JOB_REMOVE:
+        json_file_remove(job->path);
+        break;
+    }
+    const u64 took = plat_time_ms() - start;
+    if (took >= SLOW_WRITE_MS)
+        diagnostic_log("FILE", "%s took %llu ms (slow SD card?)", base_name(job->path), (unsigned long long)took);
+    json_decref(job->data);
+    job->data = NULL;
+}
+
+static void worker_main(void *arg)
+{
+    (void)arg;
+    for (;;) {
+        plat_lock(&g_lock);
+        if (!g_count) {
+            const bool quit = g_quit;
+            plat_event_signal(&g_idle);
+            plat_unlock(&g_lock);
+            if (quit) return;
+            plat_event_wait(&g_wake);
+            continue;
+        }
+        Job job = g_queue[g_head];
+        g_head = (g_head + 1) % QUEUE_MAX;
+        --g_count;
+        ++g_running;
+        plat_unlock(&g_lock);
+        run(&job);
+        plat_lock(&g_lock);
+        --g_running;
+        plat_unlock(&g_lock);
+    }
+}
+
+static bool start(void)
+{
+    if (g_started) return g_thread != NULL;
+    g_started = true;
+    plat_event_init(&g_wake, false);
+    plat_event_init(&g_idle, true);
+    const int priority = plat_thread_priority();
+    /* Below the main loop, above the diagnostic writer. */
+    g_thread = plat_thread_create(worker_main, NULL, 32 * 1024, priority + 2 > 0x3F ? 0x3F : priority + 2, -2, false);
+    return g_thread != NULL;
+}
+
+void file_worker_init(void) { start(); }
+
+static void enqueue(int kind, const char *path, json_t *data, size_t keep, size_t flags)
+{
+    Job job = { .kind = kind, .data = data, .keep = keep, .flags = flags };
+    snprintf(job.path, sizeof(job.path), "%s", path);
+    if (g_quit || !start()) {
+        /* No thread (or exiting): do it here. */
+        run(&job);
+        return;
+    }
+    plat_lock(&g_lock);
+    /* A newer save of a file still waiting replaces the old one, if
+     * nothing else was queued for that file after it. */
+    if (kind == JOB_SAVE) {
+        for (unsigned i = g_count; i-- > 0;) {
+            Job *queued = &g_queue[(g_head + i) % QUEUE_MAX];
+            if (strcmp(queued->path, job.path)) continue;
+            if (queued->kind == JOB_SAVE) {
+                json_decref(queued->data);
+                queued->data = data;
+                queued->flags = flags;
+                plat_unlock(&g_lock);
+                return;
+            }
+            break;
+        }
+    }
+    if (g_count == QUEUE_MAX) {
+        /* Full (the card has stalled for a long time): wait for room
+         * rather than lose a write. */
+        plat_unlock(&g_lock);
+        file_worker_flush();
+        plat_lock(&g_lock);
+    }
+    g_queue[(g_head + g_count) % QUEUE_MAX] = job;
+    ++g_count;
+    plat_event_clear(&g_idle);
+    plat_unlock(&g_lock);
+    plat_event_signal(&g_wake);
+}
+
+void file_worker_save_json(const char *path, json_t *root, size_t flags)
+{
+    if (!root) return;
+    enqueue(JOB_SAVE, path, root, 0, flags);
+}
+
+void file_worker_append_json(const char *path, json_t *record, size_t keep, size_t flags)
+{
+    if (!record) return;
+    enqueue(JOB_APPEND, path, record, keep, flags);
+}
+
+void file_worker_remove(const char *path)
+{
+    enqueue(JOB_REMOVE, path, NULL, 0, 0);
+}
+
+void file_worker_flush(void)
+{
+    if (!g_thread) return;
+    for (;;) {
+        plat_lock(&g_lock);
+        const bool idle = !g_count && !g_running;
+        plat_unlock(&g_lock);
+        if (idle) return;
+        plat_event_wait_timeout(&g_idle, 50000000LL);
+    }
+}
+
+void file_worker_exit(void)
+{
+    if (!g_thread) return;
+    file_worker_flush();
+    g_quit = true;
+    plat_event_signal(&g_wake);
+    plat_thread_join(g_thread);
+    g_thread = NULL;
+}

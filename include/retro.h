@@ -13,20 +13,31 @@
 /* A retro console that Worry may list. None of these stream yet. */
 typedef enum {
     RETRO_CONSOLE_NONE = 0,
+    /* Nintendo */
     RETRO_CONSOLE_NES,
     RETRO_CONSOLE_SNES,
     RETRO_CONSOLE_GB,
     RETRO_CONSOLE_GBC,
     RETRO_CONSOLE_GBA,
-    RETRO_CONSOLE_GENESIS,
+    RETRO_CONSOLE_DS,
     RETRO_CONSOLE_N64,
+    RETRO_CONSOLE_GAMECUBE,
+    RETRO_CONSOLE_WIIU,
+    /* Sony */
     RETRO_CONSOLE_PS1,
     RETRO_CONSOLE_PS2,
     RETRO_CONSOLE_PS3,
-    RETRO_CONSOLE_WIIU,
-    RETRO_CONSOLE_GAMECUBE,
-    RETRO_CONSOLE_DREAMCAST,
+    RETRO_CONSOLE_PSP,
+    /* Sega */
+    RETRO_CONSOLE_SMS,
+    RETRO_CONSOLE_GAMEGEAR,
+    RETRO_CONSOLE_GENESIS,
     RETRO_CONSOLE_SATURN,
+    RETRO_CONSOLE_DREAMCAST,
+    /* Others */
+    RETRO_CONSOLE_NEOGEO,
+    RETRO_CONSOLE_PCENGINE,
+    RETRO_CONSOLE_ATARI2600,
     RETRO_CONSOLE_COUNT
 } RetroConsole;
 
@@ -75,6 +86,10 @@ const RetroGame *retro_game_at(int index);
 /* Console metadata for the menu. */
 int retro_console_count(void);
 const RetroConsoleInfo *retro_console_at(int index);
+
+/* Every listed console's name, comma-separated, for the menus. The string
+ * lives in the module and must not be freed. */
+const char *retro_console_list(void);
 
 /* Download a game's file to the SD card. Stub until verified. */
 bool retro_download(const RetroGame *game);

@@ -1,0 +1,46 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'dev.projetdev.app'
+    compileSdk 34
+    ndkVersion '26.1.10909125'
+
+    signingConfigs {
+        release {
+            storeFile file('../keystore/worry.p12')
+            storePassword 'worrypass123'
+            keyAlias 'worry'
+            keyPassword 'worrypass123'
+        }
+    }
+
+    defaultConfig {
+        applicationId 'dev.projetdev.app'
+        minSdk 24
+        targetSdk 34
+        versionCode 6
+        versionName '1.4.5-android'
+        ndk {
+            abiFilters 'arm64-v8a', 'armeabi-v7a'
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path 'src/main/cpp/CMakeLists.txt'
+            version '3.22.1'
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.release
+        }
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+}
