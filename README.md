@@ -1,4 +1,6 @@
-<h1 align="center">Worry</h1>
+<p align="center">
+  <img src="docs/assets/worry-blue.webp" width="100%" alt="Worry">
+</p>
 
 <p align="center">
   <strong>Stream games from the cloud, your Xbox or your PC to your handheld.</strong><br>
