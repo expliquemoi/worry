@@ -13,7 +13,6 @@ endif()
 add_compile_options(-Wno-format-security -Wno-error)
 
 set(ROOT "${CMAKE_CURRENT_LIST_DIR}/..")
-set(WORRY_DESKTOP ON CACHE BOOL "" FORCE)
 
 include(FetchContent)
 set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
@@ -27,7 +26,17 @@ FetchContent_Declare(
   GIT_TAG 3.4
   GIT_SHALLOW TRUE
 )
+FetchContent_MakeAvailable(glfw)
+find_package(OpenGL REQUIRED)
 
+if(WIN32)
+  add_executable(worry_desktop shell_old.c)
+  target_link_libraries(worry_desktop PRIVATE glfw OpenGL::GL m)
+  set_target_properties(worry_desktop PROPERTIES WIN32_EXECUTABLE TRUE OUTPUT_NAME "Worry")
+  return()
+endif()
+
+set(WORRY_DESKTOP ON CACHE BOOL "" FORCE)
 set(OPUS_BUILD_TESTING OFF CACHE BOOL "" FORCE)
 set(OPUS_BUILD_PROGRAMS OFF CACHE BOOL "" FORCE)
 set(OPUS_BUILD_SHARED_LIBRARY OFF CACHE BOOL "" FORCE)
@@ -35,9 +44,7 @@ FetchContent_Declare(
   opus
   URL https://github.com/xiph/opus/releases/download/v1.5.2/opus-1.5.2.tar.gz
 )
-FetchContent_MakeAvailable(glfw opus)
-
-find_package(OpenGL REQUIRED)
+FetchContent_MakeAvailable(opus)
 find_package(Threads REQUIRED)
 
 execute_process(
@@ -102,8 +109,4 @@ target_link_libraries(worry_desktop PRIVATE
     glfw OpenGL::GL opus peer srtp2 mbedtls mbedx509 mbedcrypto aecm Threads::Threads m)
 if(APPLE)
   target_link_libraries(worry_desktop PRIVATE "-framework AudioToolbox")
-endif()
-if(WIN32)
-  target_link_libraries(worry_desktop PRIVATE ws2_32 winmm advapi32 bcrypt)
-  set_target_properties(worry_desktop PROPERTIES WIN32_EXECUTABLE TRUE OUTPUT_NAME "Worry")
 endif()
