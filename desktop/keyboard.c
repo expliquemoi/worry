@@ -1,6 +1,8 @@
 #include "platform.h"
 #include "desktop.h"
 
+#include <stdio.h>
+
 /* The console system keyboard is not wired on the desktop yet: the text
  * fields that need it stay closed and the menus keep working. */
 
