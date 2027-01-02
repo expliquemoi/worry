@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/projetdev-blue.png" width="100%" alt="Worry">
+  <img src="resources/banner.png" width="512" alt="Worry">
 </p>
 
 <p align="center">
@@ -24,7 +24,7 @@
 
 Worry is a cloud-gaming and remote-play client. It runs on a handheld and shows a game that runs somewhere else: on NVIDIA's servers, on your Xbox, or on your own PC. It uses hardware video decoding and frame pacing, and it keeps a small, fast lower screen for controls, stats and a touchpad.
 
-Worry was formerly called Projet Dev (and Kasumi before that). Your save data, logins and settings are migrated automatically from the older folder names on first launch.
+Worry was formerly called Projet Dev. Your save data, logins and settings are migrated automatically from the older folder names on first launch.
 
 ## Platforms
 
@@ -108,7 +108,7 @@ Build for 3DS with devkitPro and `make`, or for Vita with VitaSDK and `tools/bui
 
 These are planned or in progress. They are not finished yet.
 
-- Retro consoles: Wii U, GameCube, Nintendo 64, PlayStation 1 / 2 / 3, Dreamcast, Sega Saturn, SNES, Genesis / Mega Drive, Game Boy Advance and others. A "Retro" entry now appears in the service hub and shows the list of supported consoles as "coming soon". The remote-play modules for these consoles are stubs (`source/retro.c`, `source/wiiu.c`, `source/ps2.c`, …) and do not stream yet.
+- Retro consoles: NES, SNES, Game Boy / Color / Advance, DS, N64, GameCube, Wii U, PS1 / 2 / 3, PSP, Master System, Game Gear, Genesis / Mega Drive, Saturn, Dreamcast, Neo Geo, PC Engine and Atari 2600. Game Boy and Game Boy Color are playable today on 3DS: the Retro menu shows each console with a photo, lists free homebrew games from [Homebrew Hub](https://hh.gbdev.io), downloads the ROM to `sdmc:/3ds/worry/retro/` and plays it with the built-in Peanut-GB emulator. The other consoles are still roadmap items: their modules (`source/wiiu.c`, `source/ps2.c`, …) are stubs.
 - A sidebar search to find a game quickly across your libraries: not implemented yet.
 - Several accounts per category, with separate saves and libraries: foundation added (account creation, naming and selection; GeForce NOW saves and libraries are stored per account). Xbox and Steam Link per-account storage is not wired yet.
 - Android: video display is wired to the MediaCodec decoder through an overlay surface; the touch gamepad includes L2 / R2 / L3 / R3; networking uses real HTTPS (libcurl + mbedTLS). On-device verification is still needed.
@@ -116,10 +116,10 @@ These are planned or in progress. They are not finished yet.
 
 ## Current status (January 2027)
 
-- Current version: 1.4.5 (3DS/Vita), 1.4.5-android (Android).
+- Current version: 1.6.0 (3DS). The PS Vita and Android builds are older releases.
 - 3DS and Vita builds are published on the [Releases](https://github.com/expliquemoi/worry/releases) page.
 - Android builds are published as `android-prototype` and are still a prototype: networking is real (libcurl + mbedTLS), the touch gamepad works, and video now decodes to the screen. Expect rough edges.
-- Retro consoles are still roadmap items: the hub entry is present but the consoles do not stream yet.
+- Retro (3DS): Game Boy and Game Boy Color homebrew from Homebrew Hub are playable. Press SELECT in the game list to search by name. There is no sound yet, and Game Boy Color games show in the four green Game Boy shades. The other consoles do not stream yet.
 - Sidebar search is not implemented yet.
 - Multi-account: account creation, naming and selection work; GeForce NOW stores saves and libraries per account. Xbox and Steam Link per-account storage is not wired yet.
 
