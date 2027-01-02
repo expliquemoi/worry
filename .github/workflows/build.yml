@@ -6,6 +6,19 @@ on:
     paths:
       - 'archive-url.txt'
       - '.github/workflows/build.yml'
+      - 'Makefile'
+      - 'source/**'
+      - 'include/**'
+      - 'vendor/**'
+      - 'gfx/**'
+      - 'resources/**'
+      - 'tools/**'
+      - 'transport/**'
+      - 'audio/**'
+      - 'i18n/**'
+      - 'romfs/**'
+      - 'shaders/**'
+      - 'shortcut/**'
   workflow_dispatch:
 
 permissions:
@@ -22,15 +35,6 @@ jobs:
     steps:
       - name: Checkout Worry
         uses: actions/checkout@v4
-
-      - name: Fetch project sources
-        shell: bash
-        run: |
-          set -euo pipefail
-          URL=$(tr -d '\r\n' < archive-url.txt)
-          curl -fsSL -o /tmp/worry-src.tar.gz "$URL"
-          tar xzf /tmp/worry-src.tar.gz -C .
-          ls Makefile source | head
 
       - name: Get makerom and bannertool
         shell: bash
