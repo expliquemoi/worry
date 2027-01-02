@@ -5,6 +5,7 @@ on:
     branches: [ main ]
     paths:
       - 'macos/**'
+      - 'docs/assets/worry-icon.png'
       - '.github/workflows/macos.yml'
   workflow_dispatch:
 
@@ -13,7 +14,7 @@ permissions:
 
 jobs:
   build-macos:
-    runs-on: macos-13
+    runs-on: macos-14
     steps:
       - name: Checkout Worry
         uses: actions/checkout@v4
@@ -41,7 +42,7 @@ jobs:
           RELEASE_ID=$(curl -s -H "$AUTH" "$API/releases/tags/$TAG" | python3 -c "import sys,json; print(json.load(sys.stdin).get('id',''))")
           if [ -z "$RELEASE_ID" ]; then
             curl -sf -X POST -H "$AUTH" -H "Content-Type: application/json" "$API/releases" \
-              -d "{\"tag_name\":\"$TAG\",\"name\":\"Worry macOS (preview)\",\"body\":\"Worry for macOS 10.15 Catalina and later. Native app shell: the window opens, but the streaming engine is not ported yet.\",\"draft\":false,\"prerelease\":true}" \
+              -d "{\"tag_name\":\"$TAG\",\"name\":\"Worry macOS (preview)\",\"body\":\"Worry for macOS 10.15 Catalina and later (universal: Intel + Apple Silicon). Native app shell: the window opens, but the streaming engine is not ported yet.\",\"draft\":false,\"prerelease\":true}" \
               -o /tmp/release.json
             RELEASE_ID=$(python3 -c "import json; print(json.load(open('/tmp/release.json'))['id'])")
           fi
