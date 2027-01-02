@@ -13,6 +13,7 @@ endif()
 add_compile_options(-Wno-format-security -Wno-error)
 
 set(ROOT "${CMAKE_CURRENT_LIST_DIR}/..")
+set(WORRY_DESKTOP ON CACHE BOOL "" FORCE)
 
 include(FetchContent)
 set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
@@ -29,14 +30,6 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(glfw)
 find_package(OpenGL REQUIRED)
 
-if(WIN32)
-  add_executable(worry_desktop shell_old.c)
-  target_link_libraries(worry_desktop PRIVATE glfw OpenGL::GL m)
-  set_target_properties(worry_desktop PROPERTIES WIN32_EXECUTABLE TRUE OUTPUT_NAME "Worry")
-  return()
-endif()
-
-set(WORRY_DESKTOP ON CACHE BOOL "" FORCE)
 set(OPUS_BUILD_TESTING OFF CACHE BOOL "" FORCE)
 set(OPUS_BUILD_PROGRAMS OFF CACHE BOOL "" FORCE)
 set(OPUS_BUILD_SHARED_LIBRARY OFF CACHE BOOL "" FORCE)
@@ -66,15 +59,16 @@ add_library(aecm STATIC ${AECM_SOURCES})
 target_include_directories(aecm PUBLIC "${ROOT}/vendor/webrtc-aecm")
 target_compile_options(aecm PRIVATE -w -fno-exceptions -fno-rtti)
 
+if(WIN32)
+  # The libpeer network stack is POSIX-only for now: build Worry with a clean
+  # transport stub so the menus, sound and input work; streams stay unavailable.
+  set(WORRY_STUB_TRANSPORT ON CACHE BOOL "" FORCE)
+  list(FILTER SHARED_APP_SOURCES EXCLUDE REGEX "webrtc_transport\\.c$")
+endif()
+
 add_subdirectory("${ROOT}/transport" transport_build)
 
-add_executable(worry_desktop
-    ${SHARED_APP_SOURCES}
-    ${JANSSON_SOURCES}
-    "${ROOT}/source/vita/screens.c"
-    "${ROOT}/source/android/ui.c"
-    "${ROOT}/source/android/ui_art.c"
-    "${ROOT}/android/stubs/curl/stub.c"
+set(DESKTOP_SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/main.c"
     "${CMAKE_CURRENT_LIST_DIR}/window.c"
     "${CMAKE_CURRENT_LIST_DIR}/platform.c"
@@ -85,7 +79,19 @@ add_executable(worry_desktop
     "${CMAKE_CURRENT_LIST_DIR}/keyboard.c"
     "${CMAKE_CURRENT_LIST_DIR}/package.c"
     "${CMAKE_CURRENT_LIST_DIR}/shortcut.c"
-    "${CMAKE_CURRENT_LIST_DIR}/video.c"
+    "${CMAKE_CURRENT_LIST_DIR}/video.c")
+if(WIN32)
+  list(APPEND DESKTOP_SOURCES "${CMAKE_CURRENT_LIST_DIR}/transport_stub_win.c")
+endif()
+
+add_executable(worry_desktop
+    ${SHARED_APP_SOURCES}
+    ${JANSSON_SOURCES}
+    ${DESKTOP_SOURCES}
+    "${ROOT}/source/vita/screens.c"
+    "${ROOT}/source/android/ui.c"
+    "${ROOT}/source/android/ui_art.c"
+    "${ROOT}/android/stubs/curl/stub.c"
     "${CMAKE_CURRENT_BINARY_DIR}/generated/assets.S"
 )
 
@@ -106,8 +112,14 @@ target_include_directories(worry_desktop PRIVATE
     "${ROOT}/vendor/libsrtp/include"
     "${ROOT}/vendor/stb"
     "${CMAKE_BINARY_DIR}/transport_build/include")
-target_link_libraries(worry_desktop PRIVATE
-    glfw OpenGL::GL opus peer srtp2 mbedtls mbedx509 mbedcrypto aecm Threads::Threads z m)
 if(APPLE)
-  target_link_libraries(worry_desktop PRIVATE "-framework AudioToolbox")
+  target_link_libraries(worry_desktop PRIVATE
+      glfw OpenGL::GL opus peer srtp2 mbedtls mbedx509 mbedcrypto aecm Threads::Threads z m
+      "-framework AudioToolbox")
+endif()
+if(WIN32)
+  target_link_libraries(worry_desktop PRIVATE
+      glfw OpenGL::GL opus mbedtls mbedx509 mbedcrypto aecm Threads::Threads z m
+      ws2_32 winmm advapi32 bcrypt)
+  set_target_properties(worry_desktop PROPERTIES WIN32_EXECUTABLE TRUE OUTPUT_NAME "Worry")
 endif()

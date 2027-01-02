@@ -16,6 +16,11 @@ elseif(WORRY_DESKTOP)
 else()
   target_sources(mbedcrypto PRIVATE entropy_3ds.c)
 endif()
+
+if(WORRY_STUB_TRANSPORT)
+  return()
+endif()
+
 add_subdirectory(../vendor/libsrtp srtp)
 if(TARGET srtp2)
   target_compile_options(srtp2 PRIVATE -Wno-error=incompatible-pointer-types -Wno-error)
