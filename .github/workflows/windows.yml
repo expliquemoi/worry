@@ -26,12 +26,12 @@ jobs:
           update: true
           install: mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-ninja zip jq
 
-      - name: Build Worry.exe (OpenGL desktop core)
+      - name: Build Worry.exe (desktop app)
         shell: msys2 {0}
         run: |
           set -euo pipefail
           chmod +x windows/build.sh
-          (windows/build.sh 2>&1 | tee /tmp/build.log) || { echo "::error::$(tail -25 /tmp/build.log | tr '\n' '|')"; exit 1; }
+          (windows/build.sh 2>&1 | tee /tmp/build.log) || { echo "::error::$(tail -80 /tmp/build.log | tr '\n' '|' | sed 's/%/%25/g')"; exit 1; }
 
       - name: Package and publish
         shell: msys2 {0}
@@ -49,7 +49,7 @@ jobs:
           RELEASE_ID=$(curl -s -H "$AUTH" "$API/releases/tags/$TAG" | jq -r '.id // empty')
           if [ -z "$RELEASE_ID" ]; then
             curl -sf -X POST -H "$AUTH" -H "Content-Type: application/json" "$API/releases" \
-              -d "{\"tag_name\":\"$TAG\",\"name\":\"Worry Windows (preview)\",\"body\":\"Worry for Windows 10 and 11. Desktop core: OpenGL window and keyboard/gamepad input. The streaming engine is not wired yet.\",\"draft\":false,\"prerelease\":true}" \
+              -d "{\"tag_name\":\"$TAG\",\"name\":\"Worry Windows (preview shell)\",\"body\":\"Worry for Windows 10 and 11. Preview shell: OpenGL window and keyboard/gamepad input.\",\"draft\":false,\"prerelease\":true}" \
               -o /tmp/release.json
             RELEASE_ID=$(jq -r '.id' /tmp/release.json)
           fi
