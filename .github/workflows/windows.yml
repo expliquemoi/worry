@@ -4,6 +4,7 @@ on:
   push:
     branches: [ main ]
     paths:
+      - 'desktop/**'
       - 'windows/**'
       - '.github/workflows/windows.yml'
   workflow_dispatch:
@@ -18,20 +19,19 @@ jobs:
       - name: Checkout Worry
         uses: actions/checkout@v4
 
-      - name: Install MinGW-w64
+      - name: Install MinGW-w64 and CMake
         uses: msys2/setup-msys2@v2
         with:
           msystem: MINGW64
           update: true
-          install: mingw-w64-x86_64-gcc zip jq
+          install: mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-ninja zip jq
 
-      - name: Build Worry.exe
+      - name: Build Worry.exe (OpenGL desktop core)
         shell: msys2 {0}
         run: |
           set -euo pipefail
-          cd windows
-          mkdir -p build
-          x86_64-w64-mingw32-gcc -O2 -Wall -Wextra -mwindows -o build/Worry.exe main.c -lshell32 -lgdi32 -luser32
+          chmod +x windows/build.sh
+          windows/build.sh
 
       - name: Package and publish
         shell: msys2 {0}
@@ -39,7 +39,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          cd windows/build
+          cd windows
           zip -j /tmp/Worry-Windows.zip Worry.exe
           sha256sum /tmp/Worry-Windows.zip > /tmp/SHA256SUMS-Windows
           cat /tmp/SHA256SUMS-Windows
@@ -49,7 +49,7 @@ jobs:
           RELEASE_ID=$(curl -s -H "$AUTH" "$API/releases/tags/$TAG" | jq -r '.id // empty')
           if [ -z "$RELEASE_ID" ]; then
             curl -sf -X POST -H "$AUTH" -H "Content-Type: application/json" "$API/releases" \
-              -d "{\"tag_name\":\"$TAG\",\"name\":\"Worry Windows (preview)\",\"body\":\"Worry for Windows 10 and 11. Native app shell: the window opens, but the streaming engine is not ported yet.\",\"draft\":false,\"prerelease\":true}" \
+              -d "{\"tag_name\":\"$TAG\",\"name\":\"Worry Windows (preview)\",\"body\":\"Worry for Windows 10 and 11. Desktop core: OpenGL window and keyboard/gamepad input. The streaming engine is not wired yet.\",\"draft\":false,\"prerelease\":true}" \
               -o /tmp/release.json
             RELEASE_ID=$(jq -r '.id' /tmp/release.json)
           fi
